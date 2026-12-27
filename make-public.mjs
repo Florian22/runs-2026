@@ -11,8 +11,8 @@ const out=load().map(r=>{ const parts=[]; let p=[]; const flush=()=>{if(p.length
   const o={n:r.n,t:r.t.slice(0,10),p:r.p,c:r.c,km:+r.km.toFixed(1),mv:Math.round(r.mv/60)*60,up:r.up,g:parts.map(encode)}; if(r.g&&!parts.length)o.h=1; return o; });
 fs.mkdirSync('public',{recursive:true});
 fs.writeFileSync('public/data.js','window.RUNS = '+JSON.stringify(out)+';\n');
-for(const f of ['app.js','style.css'])fs.copyFileSync('site/'+f,'public/'+f);
-fs.writeFileSync('public/index.html',fs.readFileSync('site/index.html','utf8').replace('<title>','<meta name="robots" content="noindex">\n<title>'));
+for(const f of ['app.js','style.css'])fs.copyFileSync('docs/'+f,'public/'+f);
+fs.writeFileSync('public/index.html',fs.readFileSync('docs/index.html','utf8').replace('<title>','<meta name="robots" content="noindex">\n<title>'));
 fs.writeFileSync('public/.nojekyll','');
 fs.writeFileSync('public/README.md',`# My 2026 in runs
 

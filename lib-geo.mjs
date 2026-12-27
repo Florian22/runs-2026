@@ -1,5 +1,5 @@
 import fs from 'fs';
-export const load=()=>JSON.parse(fs.readFileSync('site/data.js','utf8').replace(/^window.RUNS = /,'').replace(/;\s*$/,''));
+export const load=()=>JSON.parse(fs.readFileSync('docs/data.js','utf8').replace(/^window.RUNS = /,'').replace(/;\s*$/,''));
 export function decode(s){let i=0,la=0,lo=0;const o=[];const n=()=>{let b=0,h=0,c;do{c=s.charCodeAt(i++)-63;b|=(c&31)<<h;h+=5}while(c>=32);return b&1?~(b>>1):b>>1};while(i<s.length){la+=n();lo+=n();o.push([la/1e5,lo/1e5])}return o}
 export function encode(p){let a=0,b=0,s='';const e=v=>{v=v<0?~(v<<1):v<<1;while(v>=32){s+=String.fromCharCode((32|(v&31))+63);v>>=5}s+=String.fromCharCode(v+63)};for(const q of p){const x=Math.round(q[0]*1e5),y=Math.round(q[1]*1e5);e(x-a);e(y-b);a=x;b=y}return s}
 const K=111195;
