@@ -1,3 +1,7 @@
 # Raw Strava export, only needed to rebuild site/data.js
-data/
+data/*
+# Hidden areas: keep, so every rebuild hides exactly the same places
+!data/zones.json
+# Separate public repo (my-2026-runs)
+public/
 .claude/

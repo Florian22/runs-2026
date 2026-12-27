@@ -14,9 +14,21 @@ Open `site/index.html` in a browser. It needs an internet connection for the map
 - `site/app.js`: timeline, camera and map
 - `site/data.js`: the runs, including GPS tracks
 - `build-data.mjs`: rebuilds `site/data.js` from a raw Strava export in `data/` (not committed)
+- `make-public.mjs`: builds `public/`, the trimmed version without times of day
+- `check-public.mjs`: checks how close the public tracks get to the hidden places
+- `lib-geo.mjs`: shared helpers
+- `data/zones.json`: the hidden areas. Keep this file: new random areas would make the old and new versions comparable
+
+## Update the public site
+
+The public site is https://florian22.github.io/my-2026-runs/, served from the `my-2026-runs` repository.
+
+1. Run `node make-public.mjs`, then `node check-public.mjs`.
+2. If there is a new regular start or finish place, add it to `data/zones.json` first: existing areas are reused as they are.
+3. Commit and push the contents of `public/` to `my-2026-runs`.
 
 The clock during a run is estimated from start time, elapsed time and distance covered.
 
-**Privacy:** `site/data.js` contains exact start and finish points. Trim them before making this repository or site public.
+**Privacy:** `site/data.js` contains exact start and finish points. Keep this repository private and publish only `public/`.
 
 Map: OpenFreeMap, OpenMapTiles, OpenStreetMap. Night lights: NASA GIBS. Runs: Strava.

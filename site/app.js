@@ -32,9 +32,10 @@ const along = (pts,k) => { const f=clamp(k)*(pts.length-1), i=Math.min(pts.lengt
 /* ---------- Runs, stays, timeline ---------- */
 let cKm=0, cMv=0, cUp=0;
 RUNS.forEach((r,i) => {
-  r.i=i; r.ms=Date.parse(r.t+'Z'); // local wall-clock, handled as UTC
-  r.pts=decode(r.g); r.d=[0];
-  for(let j=1;j<r.pts.length;j++) r.d.push(r.d[j-1]+haversine(r.pts[j-1],r.pts[j]));
+  r.i=i; r.el??=0; r.ms=Date.parse(r.t.length>10?r.t+'Z':r.t+'T12:00:00Z'); // local wall-clock, handled as UTC
+  // A track can be several pieces, when parts of it are hidden for privacy
+  r.pts=[]; r.cut=new Set(); for(const s of [r.g].flat()){ if(r.pts.length) r.cut.add(r.pts.length); r.pts.push(...decode(s)); } r.d=[0];
+  for(let j=1;j<r.pts.length;j++) r.d.push(r.d[j-1]+(r.cut.has(j)?0:haversine(r.pts[j-1],r.pts[j])));
   r.len=r.d.at(-1);
   if(r.pts.length>1){ const X=r.pts.map(p=>mx(p[0])), Y=r.pts.map(p=>my(p[1])); r.box=[Math.min(...X),Math.min(...Y),Math.max(...X),Math.max(...Y)]; }
   r.km0=cKm; r.mv0=cMv; r.up0=cUp; cKm+=r.km; cMv+=r.mv; cUp+=r.up;
@@ -122,6 +123,7 @@ function camera(t,g){
 
 /* ---------- HUD ---------- */
 const MON=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+const DOW=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 const two=n=>String(n).padStart(2,'0');
 const set=(id,v)=>{ const e=$(id); if(e._v!==v){ e._v=v; e.textContent=v; } };
 const fmt=n=>Math.round(n).toLocaleString('en-CA').replace(/,/g,' ');
@@ -135,10 +137,10 @@ function hud(t,g){
   else { p=progress(t,g); ms=g.r.ms+p*g.r.el*1000; }
   const d=new Date(ms);
   set('date',`${MON[d.getUTCMonth()]} ${two(d.getUTCDate())}`);
-  set('clock',`${YEAR}  ${two(d.getUTCHours())}:${two(d.getUTCMinutes())}:${two(d.getUTCSeconds())}`);
+  set('clock',RUNS[0].t.length===10 ? `${DOW[d.getUTCDay()]} ${YEAR}` : `${YEAR}  ${two(d.getUTCHours())}:${two(d.getUTCMinutes())}:${two(d.getUTCSeconds())}`);
   const r=g.r;
   if(g.k==='run'){ setPlace(r.p,r.c); set('rName',r.n);
-    set('rStats',`${(r.km*p).toFixed(1)} / ${r.km.toFixed(1)} km   ${pace(r)}   +${r.up} m${r.pts.length?'':'   no GPS track'}`); }
+    set('rStats',`${(r.km*p).toFixed(1)} / ${r.km.toFixed(1)} km   ${pace(r)}   +${r.up} m${r.pts.length?'':r.h?'   track hidden':'   no GPS track'}`); }
   else if(g.k==='fly'){ setPlace(`${g.from.p} → ${g.to.p}`,''); set('rName','On the move'); set('rStats',`${fmt(g.km)} km away`); }
   else { setPlace(g.k==='intro'?stays[0].p:stays.at(-1).p, g.k==='intro'?stays[0].c:stays.at(-1).c); set('rName',''); set('rStats',''); }
   const b=RUNS[i], km=b?b.km0+b.km*p:TOTAL.km, mv=b?b.mv0+b.mv*p:TOTAL.mv, up=b?b.up0+b.up*p:TOTAL.up;
@@ -182,6 +184,8 @@ function setPlaying(v){ playing=v; if(v){ if(t>=T) t=0; freeCam=false; } last=pe
 function seek(v){ t=clamp(v,0,T); freeCam=false; dirty=true; }
 function step(dir){ const g=segAt(t), i=g.k==='run'?g.i+dir:g.k==='intro'?0:g.k==='outro'?N-1:dir>0?g.i:g.i-1; seek(runSeg[clamp(i,0,N-1)].a+.02); }
 
+const track=(r,n=r.pts.length,head)=>{ const parts=[]; let p=[]; for(let j=0;j<n;j++){ if(r.cut.has(j)){parts.push(p);p=[];} p.push(r.pts[j]); } if(head&&!r.cut.has(n)) p.push(head); parts.push(p);
+  return {type:'Feature',properties:{},geometry:{type:'MultiLineString',coordinates:parts.filter(q=>q.length>1)}}; };
 const EMPTY={type:'FeatureCollection',features:[]};
 const line=c=>({type:'Feature',properties:{},geometry:{type:'LineString',coordinates:c}});
 let shownRuns=0, shownArcs=0, liveKey='';
@@ -200,7 +204,7 @@ function mapState(t,g){
     let j=1; while(j<r.d.length-1 && r.d[j]<D) j++;
     const seg=r.d[j]-r.d[j-1]||1, k=clamp((D-r.d[j-1])/seg);
     head=[lerp(r.pts[j-1][0],r.pts[j][0],k),lerp(r.pts[j-1][1],r.pts[j][1],k)];
-    feats=[line([...r.pts.slice(0,j),head])];
+    if(r.cut.has(j)) head=r.pts[j]; feats=[track(r,j,head)];
   } else if(g.k==='fly'){
     const k=ease(((t-g.a)/(g.b-g.a)-.24)/.5); key='f'+g.a+':'+k;
     if(k>0){ const n=Math.floor(k*(g.arc.length-1)); arc=[...g.arc.slice(0,n+1),along(g.arc,k)]; }
@@ -248,7 +252,7 @@ async function start(){
     map.addSource('night',{type:'raster',tileSize:256,maxzoom:8,tiles:['https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_Black_Marble/default/2016-01-01/GoogleMapsCompatible_Level8/{z}/{y}/{x}.png']});
     map.addLayer({id:'night',type:'raster',source:'night',paint:{'raster-opacity':['interpolate',['linear'],['zoom'],6,1,9,0],'raster-brightness-min':.075,'raster-contrast':.05}},first);
     const on=(v)=>['case',['boolean',['feature-state','on'],false],v,0];
-    map.addSource('runs',{type:'geojson',tolerance:.2,data:{type:'FeatureCollection',features:RUNS.filter(r=>r.pts.length>1).map(r=>({...line(r.pts),id:r.i}))}});
+    map.addSource('runs',{type:'geojson',tolerance:.2,data:{type:'FeatureCollection',features:RUNS.filter(r=>r.pts.length>1).map(r=>({...track(r),id:r.i}))}});
     map.addSource('live',{type:'geojson',tolerance:.1,data:EMPTY}); map.addSource('head',{type:'geojson',data:EMPTY}); map.addSource('arc',{type:'geojson',data:EMPTY});
     map.addSource('arcs',{type:'geojson',data:{type:'FeatureCollection',features:flies.map((f,i)=>({...line(f.arc),id:i}))}});
     map.addSource('places',{type:'geojson',data:{type:'FeatureCollection',features:PL.map((p,i)=>({type:'Feature',id:i,properties:{name:p.p,o:i},geometry:{type:'Point',coordinates:p.at}}))}});
