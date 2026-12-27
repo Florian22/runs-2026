@@ -1,6 +1,6 @@
-// Turns the raw Strava export (data/p*.json) into site/data.js
+// Turns the raw Strava export (data/strava-2026-part*.json) into site/data.js
 import fs from 'fs';
-const raw = ['data/p1.json','data/p2.json'].flatMap(f => JSON.parse(fs.readFileSync(f,'utf8')).activities);
+const raw = ['data/strava-2026-part1.json','data/strava-2026-part2.json'].flatMap(f => JSON.parse(fs.readFileSync(f,'utf8')).activities);
 raw.sort((a,b) => a.start_local < b.start_local ? -1 : 1);
 const NAMES = {'Montreal, Canada':['Montréal','Canada']};
 let place = null;

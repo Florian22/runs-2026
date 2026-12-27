@@ -13,7 +13,8 @@ Open `site/index.html` in a browser. It needs an internet connection for the map
 
 - `site/app.js`: timeline, camera and map
 - `site/data.js`: the runs, including GPS tracks
-- `build-data.mjs`: rebuilds `site/data.js` from a raw Strava export in `data/` (not committed)
+- `build-data.mjs`: rebuilds `site/data.js` from the raw Strava export
+- `data/strava-2026-part1.json`, `part2.json`: raw Strava export of all 171 runs
 - `make-public.mjs`: builds `public/`, the trimmed version without times of day
 - `check-public.mjs`: checks how close the public tracks get to the hidden places
 - `lib-geo.mjs`: shared helpers
