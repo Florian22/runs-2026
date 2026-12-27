@@ -1,0 +1,50 @@
+:root{--red:#ff3323;--ink:#f3f5f8;--dim:#9aa6b8;--line:#334054;--bg:#05080e;--num:"Barlow Condensed","Arial Narrow",sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font:500 15px/1.35 Barlow,system-ui,sans-serif;overflow:hidden}
+#stars,#map,.shade{position:fixed;inset:0;width:100%;height:100%}
+#map{background:none}
+.shade{pointer-events:none;background:linear-gradient(#05080ed9,#05080e00 210px),linear-gradient(0deg,#05080ef2 90px,#05080e00 260px)}
+.hud{position:fixed;z-index:2;transition:opacity .5s}
+#when,#totals{pointer-events:none;top:22px;font-family:var(--num);text-shadow:0 1px 10px #05080e}
+#when{left:28px}
+#date{font-size:64px;font-weight:700;line-height:.95;font-variant-numeric:tabular-nums}
+#clock{font-size:30px;font-weight:500;color:var(--dim);font-variant-numeric:tabular-nums;min-height:1.35em}
+#place{font-size:30px;font-weight:600;line-height:1.1}
+#place small{font-size:20px;font-weight:500;color:var(--dim)}
+#totals{right:28px;text-align:right;font-variant-numeric:tabular-nums}
+#totals .big b{font-size:64px;font-weight:700;line-height:.95;color:var(--red)}
+#totals .big span{font-size:26px;margin-left:6px}
+#totals .row{font-size:21px;color:var(--dim)}#totals .row b{color:var(--ink);font-weight:600}
+footer{left:28px;right:28px;bottom:16px}
+#run{display:flex;gap:4px 18px;align-items:baseline;flex-wrap:wrap;min-height:34px}
+#rName{font-size:19px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+#rStats{font:500 21px var(--num);color:var(--dim);font-variant-numeric:tabular-nums}
+#year{display:block;width:100%;height:84px;cursor:pointer;touch-action:none}
+#ctl{display:flex;gap:8px;align-items:center;margin-top:8px}
+button{font:600 14px Barlow,sans-serif;color:var(--ink);background:#151d2a;border:1px solid var(--line);border-radius:6px;padding:7px 13px;cursor:pointer;white-space:nowrap}
+button:hover{background:#222d3f}
+button[aria-pressed=true]{background:var(--ink);color:#0a0f18;border-color:var(--ink)}
+#play{background:var(--red);border-color:var(--red);color:#1a0300;min-width:76px}#play:hover{background:#ff5a4c}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#speeds{display:flex;gap:4px}#speeds button{padding:7px 9px}
+#hint{color:var(--dim);font-size:13px;margin-left:auto}
+#title{position:fixed;z-index:1;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none;opacity:0;padding-bottom:90px;text-shadow:0 2px 30px #05080e}
+#title h1{font:700 clamp(120px,24vw,300px)/.8 var(--num);margin:0}
+#title p{font:600 clamp(20px,2.6vw,32px) var(--num);margin:22px 0 0}
+#msg{position:fixed;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%);background:#101723;border:1px solid var(--line);border-radius:8px;padding:12px 18px;max-width:88vw}
+#msg:empty{display:none}
+#end{position:fixed;z-index:2;left:28px;top:50%;transform:translateY(-56%);width:min(370px,calc(100vw - 56px));font-family:var(--num);text-shadow:0 1px 10px #05080e}
+#end h2{font-size:92px;font-weight:700;line-height:.85;margin:0;color:var(--red);font-variant-numeric:tabular-nums}#end h2 small{font-size:34px;color:var(--ink)}
+#end p{font-size:22px;margin:10px 0 16px}
+#end table{width:100%;border-collapse:collapse;font-size:20px;font-variant-numeric:tabular-nums}
+#end td{padding:4px 0;border-top:1px solid #33405488}#end td+td{text-align:right;color:var(--dim)}#end td:last-child{color:var(--ink);font-weight:600}
+body.clean #ctl,body.clean .maplibregl-ctrl-bottom-right .maplibregl-ctrl-group{display:none}
+.maplibregl-ctrl-attrib{font-size:11px;background:#05080ea0!important;color:var(--dim)!important}.maplibregl-ctrl-attrib-button{filter:invert(.75)}.maplibregl-ctrl-attrib a{color:var(--dim)!important}
+.maplibregl-ctrl-bottom-right{bottom:158px!important;right:18px!important;z-index:3}
+@media(max-width:760px){
+ #when,#totals{top:12px}#when{left:14px}#totals{right:14px}footer{left:14px;right:14px;bottom:10px}
+ #date,#totals .big b{font-size:40px}#clock,#place{font-size:21px}#place small,#totals .row{font-size:16px}
+ #hint,#full{display:none}#year{height:64px}#rName{font-size:16px}#rStats{font-size:18px}#ctl{gap:5px}button{padding:7px 8px;font-size:13px}#play{min-width:58px}
+ #end{left:14px;top:40%;width:calc(100vw - 28px);background:#05080ee6;border-radius:8px;padding:14px;z-index:4}#end h2{font-size:60px}#end table,#end p{font-size:17px}.maplibregl-ctrl-bottom-right{bottom:168px!important;right:4px!important}
+}

@@ -1,0 +1,3 @@
+# Raw Strava export, only needed to rebuild site/data.js
+data/
+.claude/

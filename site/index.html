@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My 2026 in runs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="stars" aria-hidden="true"></canvas>
+<div id="map"></div>
+<div class="shade" aria-hidden="true"></div>
+
+<section id="when" class="hud" aria-label="Date and place">
+  <div id="date"></div>
+  <div id="clock"></div>
+  <div id="place"></div>
+</section>
+
+<section id="totals" class="hud" aria-label="Totals so far">
+  <div class="big"><b id="tKm">0</b><span>km</span></div>
+  <div class="row"><b id="tRuns">0</b> runs</div>
+  <div class="row"><b id="tTime">0 h</b> moving</div>
+  <div class="row"><b id="tUp">0</b> m climbed</div>
+</section>
+
+<section id="end" aria-label="Year summary" hidden></section>
+<div id="title"><h1>2026</h1><p id="sub"></p></div>
+<div id="msg" role="status">Loading the globe…</div>
+
+<footer class="hud">
+  <div id="run"><span id="rName"></span><span id="rStats"></span></div>
+  <canvas id="year" tabindex="0" role="slider" aria-label="Year timeline, arrow keys move between runs" aria-valuemin="0"></canvas>
+  <div id="ctl">
+    <button id="play">Play</button>
+    <button id="restart">Restart</button>
+    <span id="speeds" role="group" aria-label="Playback speed"></span>
+    <button id="full">Full screen</button>
+    <span id="hint">Drag the map to pause and look around. Press H to hide the controls.</span>
+  </div>
+</footer>
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
